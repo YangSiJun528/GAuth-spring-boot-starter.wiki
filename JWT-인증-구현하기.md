@@ -351,6 +351,6 @@ public class SecurityConfig {
 }
 ```
 
-- `JwtAuthenticationFilter`를 등록합니다.
-- `CustomGAuthUser`에서 반환하는 사용자 권한이 `ROLE_STUDENT` 또는 `ROLE_TEACHER` 이므로 `hasAuthority`도 맞게 변경해줍니다.
-- `GAuthLoginConfigurer`의 SuccessHandler로 `CustomAuthenticationSuccessHandler`를 사용하도록 설정합니다.
+- JwtAuthenticationFilter를 등록합니다.
+- CustomGAuthUser에서 반환하는 사용자 권한이 ROLE_STUDENT 또는 ROLE_TEACHER 이므로, 이에 맞게 `hasAuthority`를 설정합니다.
+- GAuthLoginConfigurer의 SuccessHandler로 CustomAuthenticationSuccessHandler를 사용하도록 설정합니다.

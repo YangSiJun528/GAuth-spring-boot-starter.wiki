@@ -121,3 +121,54 @@ public class TokenParser {
     }
 }
 ```
+
+# 인증 관련 객체 정의하기
+Spring Security의 기능을 사용하기 위한 객체를 정의합니다.
+
+## CustomGAuthUser
+
+## CustomAuthenticationToken
+
+## JwtAuthenticationFilter
+
+## CustomAuthenticationSuccessHandler
+
+## FilterConfig
+
+# SecurityConfig 수정하기
+변경된 인증 방식을 반영하도록 `SecurityConfig`를 수정합니다.
+
+```java
+@Configuration
+@RequiredArgsConstructor
+public class SecurityConfig {
+    private final GAuthLoginConfigurer<HttpSecurity> gauth;
+    private final JwtAuthenticationFilter jwtAuthenticationFilter;
+
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        http
+                .csrf(AbstractHttpConfigurer::disable)
+                .cors(AbstractHttpConfigurer::disable)
+                .headers(headersConfigurer -> headersConfigurer.frameOptions().sameOrigin())
+                .addFilterAfter(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                .authorizeHttpRequests(request -> request
+                        .antMatchers(
+                        "/gauth/authorization",
+                        "/login/gauth/code"
+                        ).permitAll()
+                        .requestMatchers(PathRequest.toH2Console()).permitAll()
+                        .antMatchers("/auth/me").authenticated()
+                        .antMatchers("/user/me").authenticated()
+                        .antMatchers("/role/student").hasAuthority("ROLE_STUDENT")
+                        .antMatchers("/role/teacher").hasAuthority("ROLE_TEACHER")
+                        .anyRequest().denyAll()
+                )
+                .logout(withDefaults())
+                .apply(gauth
+                        .successHandler(new CustomAuthenticationSuccessHandler()));
+        return http.build();
+    }
+}
+```
+`내용 바꾸기 - DB에 저장된 사용자의 권한을 가지는 Token으로 인증하게 변경되었으므로, `ROLE_STUDENT`, `ROLE_TEACHER`를 Authority를 가지는지 확인하도록 변경.` 

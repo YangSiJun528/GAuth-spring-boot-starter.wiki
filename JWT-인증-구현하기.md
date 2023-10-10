@@ -26,7 +26,7 @@ JWT 인증을 사용하는 서비스를 만들 수 있어요.
 
 가이드에서 제공하는 코드를 이해하기 위해선 Spring Security와 JWT 기반 인증에 대한 사전 지식이 필요합니다.
 
-> ❗️ 가이드에서 Spring Security, JWT 관련 설명은 자세히 설명하지 않습니다.
+> ❗️ 가이드에서 Spring Security, JWT 관련 설명은 제공하지 않습니다.
 
 # JWT 관련 설정하기
 

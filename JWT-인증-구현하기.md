@@ -1,1 +1,36 @@
-.
+# 가이드의 목적
+JWT 인증을 사용하는 서비스를 만들 수 있어요.
+
+# 요구사항
+- 약 30분 소요
+- 사용하기 편한 IDE (IntelliJ IDEA 추천)
+- Java 11 버전 이상
+
+# 가이드를 시작하는 방법
+이 가이드는 [GAuth 커스텀 로직 추가](https://github.com/YangSiJun528/GAuth-spring-boot-starter/wiki/%EC%BB%A4%EC%8A%A4%ED%85%80-%EB%A1%9C%EC%A7%81-%EC%B6%94%EA%B0%80) 프로젝트 이후에 진행하는 가이드입니다.   
+처음부터 가이드를 따라 진행하거나, 진행이 완료된 프로젝트를 사용해 진행할 수 있어요.
+
+처음부터 진행하려면 [GAuth 커스텀 로직 추가](https://github.com/YangSiJun528/GAuth-spring-boot-starter/wiki/%EC%BB%A4%EC%8A%A4%ED%85%80-%EB%A1%9C%EC%A7%81-%EC%B6%94%EA%B0%80) 가이드 문서로 이동하여 가이드를 따라 구현해주세요.   
+구현이 완료되었다면, _가이드를 시작하기 전에..._ 부터 이 가이드를 진행해주세요.
+
+
+사전작업을 건너뛰려면 다음과 같은 작업을 수행하세요.
+
+- 소스코드를 [다운로드](https://github.com/YangSiJun528/GAuth-spring-boot-starter-sample)하고 UnZip하거나, 해당 명령어를 사용하여 clone:  
+`git clone https://github.com/YangSiJun528/GAuth-spring-boot-starter-sample.git`  
+- GAuth-spring-boot-starter-sample/db-save-complete 로 이동
+- _가이드를 시작하기 전에..._ 부터 시작
+
+# 가이드를 시작하기 전에...
+이 가이드에서는 GAuth+JWT 인증을 사용하는 예제 프로젝트를 만듭니다.   
+
+가이드에서 제공하는 코드를 이해하기 위해선 Spring Security와 JWT 기반 인증에 대한 사전 지식이 필요합니다.
+
+> ❗️ 가이드에서 Spring Security, JWT 관련 설명은 자세히 설명하지 않습니다.
+
+# JWT 관련 설정하기
+
+## jjwt 의존성 가져오기
+
+## JwtProperties 값 설정하기
+

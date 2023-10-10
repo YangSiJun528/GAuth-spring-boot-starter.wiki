@@ -126,10 +126,137 @@ public class TokenParser {
 Spring Security의 기능을 사용하기 위한 객체를 정의합니다.
 
 ## CustomGAuthUser
+```java
+public class CustomGAuthUser implements GAuthUser {
+
+    private final Long id;
+    private final String role;
+
+    public CustomGAuthUser(Long id, String role) {
+        this.id = id;
+        this.role = role;
+    }
+
+    public Long getId() {
+        return getAttribute(getName());
+    }
+
+    @Override
+    public Map<String, Object> getAttributes() {
+        Map<String, Object> attributes = new HashMap<>();
+        attributes.put(getName(), id);
+        return attributes;
+    }
+
+
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        List<GrantedAuthority> authorities = new ArrayList<>();
+        authorities.add(new SimpleGrantedAuthority(role));
+        return authorities;
+    }
+
+    @Override
+    public String getName() {
+        return "id";
+    }
+}
+```
+`CustomGAuthUser`는 `GAuthUser`의 구현체로, 식별자인 id와 권한인 role을 가집니다.
+
+인터페이스 `GAuthUser`는 `AuthenticatedPrincipal`를 상속합니다.
+Authentication Token에서 사용자 정보를 저장하기 위해 사용하는 객체입니다.
 
 ## CustomAuthenticationToken
+```java
+public class CustomAuthenticationToken extends AbstractAuthenticationToken {
+    private static final long serialVersionUID = GAuthPluginVersion.SERIAL_VERSION_UID;
+    private final GAuthUser principal;
+
+    public CustomAuthenticationToken(Collection<? extends GrantedAuthority> authorities, GAuthUser principal) {
+        super(authorities);
+        this.principal = principal;
+        this.setAuthenticated(true);
+    }
+
+    @Override
+    public Long getCredentials() {
+        return principal.getAttribute(getName());
+    }
+
+    @Override
+    public Object getPrincipal() {
+        return principal;
+    }
+}
+```
+
+`CustomAuthenticationToken`는 `AbstractAuthenticationToken`의 구현체입니다.  
+JWT로 인증 된 사용자에게 사용되는 Token입니다.
+
 
 ## JwtAuthenticationFilter
+```java
+@RequiredArgsConstructor
+public class JwtAuthenticationFilter extends OncePerRequestFilter {
+
+    private final GAuthUserRepository gauthUserRepository;
+
+    @Override
+    protected void doFilterInternal(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            FilterChain filterChain
+    ) throws ServletException, IOException {
+        String jwtTokenHeader = request.getHeader(JwtProperties.HEADER);
+
+        if (shouldSkipAuthentication(jwtTokenHeader)) {
+            super.doFilter(request, response, filterChain);
+            return;
+        }
+
+        String accessToken = extractAccessToken(jwtTokenHeader);
+        Long userId = getUserIdFromToken(accessToken);
+        GAuthUserEntity gauthUser = getGAuthUserById(userId);
+
+        Authentication authentication = createAuthenticationToken(gauthUser);
+
+        SecurityContextHolder.clearContext();
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+
+        super.doFilter(request, response, filterChain);
+    }
+
+    private boolean shouldSkipAuthentication(String jwtTokenHeader) {
+        return jwtTokenHeader == null || !jwtTokenHeader.startsWith(JwtProperties.TOKEN_PREFIX);
+    }
+
+    private String extractAccessToken(String jwtTokenHeader) {
+        return jwtTokenHeader.replace(JwtProperties.TOKEN_PREFIX, "");
+    }
+
+    private Long getUserIdFromToken(String accessToken) {
+        String userId = TokenParser.getTokenSubjectOrNull(accessToken);
+        if (userId == null) {
+            throw new BadCredentialsException("만료되거나 유효하지 않은 JWT");
+        }
+        return Long.valueOf(userId);
+    }
+
+    private GAuthUserEntity getGAuthUserById(Long userId) {
+        return gauthUserRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("요청한 사용자 ID와 일치하는 사용자를 찾을 수 없습니다"));
+    }
+
+    private Authentication createAuthenticationToken(GAuthUserEntity gauthUser) {
+        Collection<GrantedAuthority> authorities = Collections.singleton(new SimpleGrantedAuthority(gauthUser.getRole()));
+        CustomGAuthUser customUser = new CustomGAuthUser(gauthUser.getId(), gauthUser.getRole());
+
+        return new CustomAuthenticationToken(authorities, customUser);
+    }
+}
+```
+
 
 ## CustomAuthenticationSuccessHandler
 

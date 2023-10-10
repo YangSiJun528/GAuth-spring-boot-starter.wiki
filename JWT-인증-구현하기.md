@@ -196,6 +196,8 @@ JWT로 인증 된 사용자에게 사용되는 Token입니다.
 
 
 ## JwtAuthenticationFilter
+
+
 ```java
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
@@ -269,7 +271,56 @@ JWT 인증이 처리되는 과정은 다음과 같습니다.
 
 ## CustomAuthenticationSuccessHandler
 
+```java
+public class CustomAuthenticationSuccessHandler implements AuthenticationSuccessHandler {
+
+    @Override
+    public void onAuthenticationSuccess(HttpServletRequest request,
+                                        HttpServletResponse response,
+                                        Authentication authentication) throws IOException {
+        GAuthAuthenticationToken gauthAuthToken = (GAuthAuthenticationToken) authentication;
+        GAuthUser user = gauthAuthToken.getPrincipal();
+        String key = authentication.getName();
+        long userId = user.getAttribute(key);
+
+        TokenResponse token = TokenGenerator.generateToken(userId);
+        sendTokenResponse(response, token);
+    }
+
+    private void sendTokenResponse(HttpServletResponse response, TokenResponse token) throws IOException {
+        response.setCharacterEncoding("utf-8");
+        response.setStatus(HttpServletResponse.SC_OK);
+        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+
+        ObjectMapper objectMapper = new ObjectMapper();
+        objectMapper.registerModule(new JavaTimeModule());
+        objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+
+        response.getWriter().write(objectMapper.writeValueAsString(token));
+    }
+}
+```
+
+GAuth 인증 성공 시 사용될 핸들러를 정의합니다.  
+json 형식으로 access token을 반환합니다.  
+
 ## FilterConfig
+
+```java
+@Configuration
+@RequiredArgsConstructor
+public class FilterConfig {
+    
+    private final GAuthUserRepository gauthUserRepository;
+
+    @Bean
+    public JwtAuthenticationFilter jwtAuthenticationFilter() {
+        return new JwtAuthenticationFilter(gauthUserRepository);
+    }
+}
+```
+`JwtAuthenticationFilter`를 등록하는 Config 객체입니다.
+
 
 # SecurityConfig 수정하기
 변경된 인증 방식을 반영하도록 `SecurityConfig`를 수정합니다.
@@ -284,15 +335,9 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-                .csrf(AbstractHttpConfigurer::disable)
-                .cors(AbstractHttpConfigurer::disable)
-                .headers(headersConfigurer -> headersConfigurer.frameOptions().sameOrigin())
+                // 생략
                 .addFilterAfter(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(request -> request
-                        .antMatchers(
-                        "/gauth/authorization",
-                        "/login/gauth/code"
-                        ).permitAll()
                         .requestMatchers(PathRequest.toH2Console()).permitAll()
                         .antMatchers("/auth/me").authenticated()
                         .antMatchers("/user/me").authenticated()
@@ -300,7 +345,7 @@ public class SecurityConfig {
                         .antMatchers("/role/teacher").hasAuthority("ROLE_TEACHER")
                         .anyRequest().denyAll()
                 )
-                .logout(withDefaults())
+                // 생략
                 .apply(gauth
                         .successHandler(new CustomAuthenticationSuccessHandler()));
         return http.build();

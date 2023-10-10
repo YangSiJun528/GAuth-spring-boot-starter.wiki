@@ -34,6 +34,8 @@ JWT 인증을 사용하는 서비스를 만들 수 있어요.
 
 이 가이드에선 `io.jsonwebtoken:jjwt`를 사용해서 JWT를 구현합니다.
 
+`jjwt` 의존성을 가져옵니다.
+
 build.gradle
 ```gradle
 // 생락

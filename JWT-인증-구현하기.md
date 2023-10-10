@@ -256,6 +256,15 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     }
 }
 ```
+JWT 인증을 처리하는 객체입니다.   
+
+JWT 인증이 처리되는 과정은 다음과 같습니다.
+- HTTP 요청의 Header에서 JWT를 가져옵니다.
+- JWT를 검증하고, 복호화하여 사용자 식별자를 가져옵니다.
+- 사용자의 식별자로 사용자의 권한을 가져와서 Authentication Token을 생성합니다.
+- 생성된 Token을 `SecurityContextHolder`에 넣습니다. 
+
+> ❗️ Spring Security는 `SecurityContextHolder`에 있는 Token으로 인증/인가 처리를 진행합니다.
 
 
 ## CustomAuthenticationSuccessHandler

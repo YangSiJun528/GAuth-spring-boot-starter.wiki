@@ -338,9 +338,7 @@ public class SecurityConfig {
                 // 생략
                 .addFilterAfter(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(request -> request
-                        .requestMatchers(PathRequest.toH2Console()).permitAll()
-                        .antMatchers("/auth/me").authenticated()
-                        .antMatchers("/user/me").authenticated()
+                        // 생략
                         .antMatchers("/role/student").hasAuthority("ROLE_STUDENT")
                         .antMatchers("/role/teacher").hasAuthority("ROLE_TEACHER")
                         .anyRequest().denyAll()
@@ -352,4 +350,7 @@ public class SecurityConfig {
     }
 }
 ```
-`내용 바꾸기 - DB에 저장된 사용자의 권한을 가지는 Token으로 인증하게 변경되었으므로, `ROLE_STUDENT`, `ROLE_TEACHER`를 Authority를 가지는지 확인하도록 변경.` 
+
+- `JwtAuthenticationFilter`를 등록합니다.
+- `CustomGAuthUser`에서 반환하는 사용자 권한이 `ROLE_STUDENT` 또는 `ROLE_TEACHER` 이므로 `hasAuthority`도 맞게 변경해줍니다.
+- `GAuthLoginConfigurer`의 SuccessHandler로 `CustomAuthenticationSuccessHandler`를 사용하도록 설정합니다.

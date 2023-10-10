@@ -32,5 +32,92 @@ JWT 인증을 사용하는 서비스를 만들 수 있어요.
 
 ## jjwt 의존성 가져오기
 
-## JwtProperties 값 설정하기
+이 가이드에선 `io.jsonwebtoken:jjwt`를 사용해서 JWT를 구현합니다.
 
+build.gradle
+```gradle
+// 생락
+
+dependencies {
+        // 생락
+
+	implementation 'io.jsonwebtoken:jjwt-api:0.11.5'
+	runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.11.5'
+	runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.11.5'
+}
+
+```
+
+# JWT 관련 객체 정의하기
+
+JWT 생성,복호화 등 인증에 필요한 객체를 정의합니다.
+
+## JwtProperties
+`JwtProperties`는 JWT 사용에 주로 사용되는 상수 값을 관리합니다.
+```java
+public class JwtProperties {
+    public static final String HEADER = "Authorization";
+    public static final String TOKEN_PREFIX = "Bearer ";
+    public static final Integer ACCESS_EXP = 86400;
+    public static final String ACCESS_SECRET_VALUE = "qwertyuiopasdfghjklzxcvbnm1234567890qwertyuiopasdfghjklzxcvbnm1234567890";
+    public static final SecretKey ACCESS_SECRET = Keys.hmacShaKeyFor(ACCESS_SECRET_VALUE.getBytes(StandardCharsets.UTF_8));
+}
+```
+
+## TokenResponse
+`TokenResponse`는 Client에게 Token을 반환할 때 사용되는 DTO입니다.
+```java
+@Getter
+@AllArgsConstructor
+public class TokenResponse {
+
+    private final String accessToken;
+}
+```
+
+## TokenGenerator
+`TokenGenerator`는 JWT를 생성합니다.
+```java
+public class TokenGenerator {
+
+    public static TokenResponse generateToken(long userId) {
+        return new TokenResponse(
+                generateAccessToken(userId)
+        );
+    }
+
+    private static String generateAccessToken(long userId) {
+        Instant issuedAt = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        Instant expiration = issuedAt.plus(ACCESS_EXP, ChronoUnit.SECONDS);
+        return Jwts.builder()
+                .signWith(ACCESS_SECRET, SignatureAlgorithm.HS256)
+                .setSubject(Long.toString(userId))
+                .setIssuedAt(Date.from(issuedAt))
+                .setExpiration(Date.from(expiration))
+                .compact();
+    }
+}
+```
+
+## TokenParser
+`TokenParser`는 토큰을 복호화하고, 필요한 데이터를 추출합니다.
+```java
+public class TokenParser {
+
+    public static String getTokenSubjectOrNull(String token) {
+        try {
+            return getTokenBody(token, JwtProperties.ACCESS_SECRET).getSubject();
+        } catch (ExpiredJwtException e) {
+            return null;
+        }
+    }
+
+    private static Claims getTokenBody(String token, Key secret) {
+        return Jwts.parserBuilder()
+                .setSigningKey(secret)
+                .build()
+                .parseClaimsJws(token)
+                .getBody();
+    }
+}
+```

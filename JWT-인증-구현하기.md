@@ -354,3 +354,38 @@ public class SecurityConfig {
 - JwtAuthenticationFilter를 등록합니다.
 - CustomGAuthUser에서 반환하는 사용자 권한이 `ROLE_STUDENT` 또는 `ROLE_TEACHER` 이므로, 이에 맞게 `hasAuthority`를 설정합니다.
 - GAuthLoginConfigurer의 SuccessHandler로 CustomAuthenticationSuccessHandler를 사용하도록 설정합니다.
+
+# 기능 확인하기
+
+## 인증 진행하기
+### 인증 진행하기
+1. 서버를 실행합니다. 가이드에선 기본 설정인 `localhost:8080` 를 기준으로 설명합니다.
+2. http://localhost:8080/gauth/authorization 으로 접속합니다. 
+3. GAuth 로그인 페이지로 리다이렉트 됩니다. 인증을 완료해주세요.
+4. 인증에 성공하면 GAuth 서비스에서 설정한 리다이렉트 주소로 (가이드에선 http://localhost:3000/FE/code) 리다이렉트 됩니다.
+5. 리다이렉트 주소에서 code 파라미터 값을 복사합니다.   
+ex) `.../code?code=b3f7475a-6b2c-40f2-b287-3c45f2253bcf`에서 `b3f7475a-6b2c-40f2-b287-3c45f2253bcf`를 복사
+6. 서버의 GAuth 로그인 주소로 code 값을 보내 로그인을 요청합니다.   
+ex) http://localhost:8080/login/gauth/code?code=b3f7475a-6b2c-40f2-b287-3c45f2253bcf 
+7. 인증이 완료되며, 응답으로 acess token을 반환합니다.
+
+## 인증 확인하기 
+
+`Authorization` Header를 포함하여 서버로 요청을 전송하면, JWT 기반 인증이 진행됩니다.
+
+```
+Authorization: Bearer <access_token>
+```
+
+인증이 완료된 이후,   
+http://localhost:8080/auth/me 로 접속하여 현재 인증 된 token(JWT 기반)를 확인할 수 있고,      
+http://localhost:8080/user/me 로 접속하여 현재 인증 된 사용자의 GAuthUserEntity 값을 확인할 수 있습니다.  
+
+# 마무리
+GAuth와 JWT를 사용하여 인증을 진행하는 프로젝트를 만들어 보았습니다.
+
+# 다음
+
+현재 이 가이드 다음 순서가 존재하지 않아요. 
+
+- [wiki 메인 페이지로 가기](https://github.com/YangSiJun528/GAuth-spring-boot-starter/wiki)
